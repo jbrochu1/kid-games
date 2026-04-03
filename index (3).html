@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Game Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ee;
+    --card-bg: #ffffff;
+    --text: #2b2118;
+    --muted: #7a6a5a;
+    --border: #e8ddd0;
+    --accent1: #f4845f;
+    --accent2: #5ba4cf;
+    --accent3: #57c48a;
+    --accent4: #a78bfa;
+    --accent5: #f6c344;
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HUB (homepage) ── */
+  #hub { display: block; }
+  #game-view { display: none; }
+
+  header {
+    padding: 2.5rem 1.5rem 1rem;
+    text-align: center;
+  }
+  header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  header p {
+    margin-top: 6px;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 1.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ── GAME CARD ── */
+  .game-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.09);
+  }
+  .game-card:active { transform: scale(0.98); }
+
+  .card-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 14px;
+    margin-top: 6px;
+  }
+
+  .card-subject {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .game-card h2 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .game-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 9px 18px;
+    border-radius: 30px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    color: #fff;
+  }
+  .play-btn:hover { opacity: 0.88; }
+
+  /* ── COMING SOON CARD ── */
+  .game-card.coming-soon {
+    opacity: 0.55;
+    cursor: default;
+    pointer-events: none;
+  }
+  .coming-soon-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: #f0ebe3;
+    color: var(--muted);
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── IN-GAME HEADER ── */
+  #game-view {
+    min-height: 100vh;
+  }
+
+  .game-topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--card-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 30px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .back-btn:hover { color: var(--text); border-color: #bbb; }
+
+  .game-topbar-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  #game-container {
+    padding: 0;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 12px;
+    color: #bbb;
+  }
+
+  /* ── GAME STYLES (shared across all games) ── */
+  .g-wrap { padding: 1.5rem 1rem; max-width: 640px; margin: 0 auto; }
+  .g-score-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .g-pill { background: #f0ebe3; border: 1px solid #ddd; border-radius: 30px; padding: 6px 14px; font-size: 13px; color: #666; font-family: 'Nunito', sans-serif; }
+  .g-pill span { font-weight: 700; color: var(--text); }
+  .g-progress { height: 5px; background: #e8ddd0; border-radius: 3px; margin-bottom: 1.25rem; overflow: hidden; }
+  .g-progress-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+  .g-card { background: #fff; border: 1.5px solid #e8ddd0; border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; }
+  .g-section-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #aaa; margin-bottom: 6px; font-family: 'Nunito', sans-serif; }
+  .g-question { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 1.25rem; line-height: 1.4; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.1; vertical-align: middle; margin: 0 2px; }
+  .frac .num { border-bottom: 1.5px solid #2b2118; padding: 0 2px; font-weight: 700; }
+  .frac .den { padding: 0 2px; font-weight: 700; }
+  .g-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g-btn {
+    background: #fff;
+    border: 2px solid #ccc;
+    border-radius: 12px;
+    padding: 16px 12px;
+    font-size: 15px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text);
+    transition: border-color 0.12s, background 0.12s, transform 0.08s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    line-height: 1.3;
+  }
+  .g-btn:hover:not(:disabled) { border-color: #5ba4cf; background: #eef6fd; color: #1a5f8a; }
+  .g-btn:active:not(:disabled) { transform: scale(0.97); }
+  .g-btn.correct { background: #eaf3de; border: 2px solid #3b6d11; color: #27500a; }
+  .g-btn.wrong { background: #fcebeb; border: 2px solid #a32d2d; color: #501313; }
+  .g-btn.second-chance { background: #fff8e1; border: 2px solid #e6ac00; color: #7a5800; }
+  .g-btn:disabled { cursor: default; }
+  .g-lbl { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #ccc; font-size: 12px; font-weight: 700; color: #888; margin-right: 10px; flex-shrink: 0; font-family: 'Nunito', sans-serif; }
+  .g-btn.correct .g-lbl { border-color: #3b6d11; color: #3b6d11; }
+  .g-btn.wrong .g-lbl { border-color: #a32d2d; color: #a32d2d; }
+  .g-btn:hover:not(:disabled) .g-lbl { border-color: #5ba4cf; color: #5ba4cf; }
+  .g-feedback { margin-top: 1rem; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; font-family: 'Nunito Sans', sans-serif; }
+  .g-feedback.correct { background: #eaf3de; color: #27500a; }
+  .g-feedback.wrong { background: #fcebeb; color: #501313; }
+  .g-feedback.try-again { background: #fff8e1; color: #7a5800; border: 1px solid #ffc107; }
+  .g-next { width: 100%; margin-top: 1rem; padding: 13px; background: #f0ebe3; border: 1.5px solid #ccc; border-radius: 10px; font-size: 15px; font-family: 'Nunito', sans-serif; font-weight: 700; cursor: pointer; color: var(--text); }
+  .g-next:hover { background: #e3ddd5; }
+  .g-visual { margin-bottom: 1.25rem; }
+  .strip-wrap { display: flex; border: 2px solid #999; border-radius: 5px; overflow: hidden; height: 48px; width: 100%; }
+  .strip-cell { flex: 1; border-right: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #888; background: #fff; }
+  .strip-cell:last-child { border-right: none; }
+  .strip-cell.shaded { background: #b5d4f4; color: #0c447c; font-weight: 700; }
+  .nl-wrap { position: relative; height: 52px; width: 100%; margin: 8px 0; }
+  .nl-line { position: absolute; top: 50%; left: 16px; right: 16px; height: 2px; background: #666; border-radius: 1px; }
+  .nl-tick { position: absolute; top: 50%; width: 2px; background: #666; transform: translate(-50%,-50%); height: 14px; }
+  .nl-label { position: absolute; top: calc(50% + 12px); transform: translateX(-50%); font-size: 11px; color: #666; white-space: nowrap; }
+  .nl-dot { position: absolute; top: 50%; width: 14px; height: 14px; background: #5ba4cf; border-radius: 50%; transform: translate(-50%,-50%); }
+  .g-end { text-align: center; padding: 2rem 1rem; }
+  .g-end h2 { font-family: 'Nunito', sans-serif; font-size: 24px; font-weight: 800; margin-bottom: 0.5rem; }
+  .g-end p { color: var(--muted); margin-bottom: 1.5rem; font-size: 15px; }
+  .g-star { font-size: 34px; margin: 0 4px; }
+  .g-restart { padding: 12px 32px; border: none; border-radius: 30px; font-size: 15px; font-family: 'Nunito', sans-serif; font-weight: 700; cursor: pointer; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HUB — edit game cards here
+     ══════════════════════════════════════ -->
+<div id="hub">
+  <header>
+    <h1>Math Game Hub</h1>
+    <p>Pick a game and start playing!</p>
+  </header>
+
+  <div class="games-grid">
+
+    <!-- ── GAME CARD 1: Fractions (live) ── -->
+    <div class="game-card" onclick="launchGame('fractions')">
+      <div class="card-accent" style="background: linear-gradient(90deg, #f4845f, #f6c344);"></div>
+      <div class="card-icon" style="background: #fff3ee;">🍕</div>
+      <div class="card-subject" style="color: #f4845f;">Grade 3 · Math</div>
+      <h2>Fractions Fun</h2>
+      <p>Practice unit fractions, number lines, equivalent fractions, and comparisons.</p>
+      <div class="card-meta">
+        <span class="tag">10 questions</span>
+        <span class="tag">Second chance</span>
+      </div>
+      <button class="play-btn" style="background: #f4845f;">
+        ▶ Play now
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADD NEW GAME CARDS BELOW HERE
+         Copy one of the blocks below,
+         fill in the details, and add a
+         matching game object in the JS.
+         ══════════════════════════════════ -->
+
+    <!-- ── TEMPLATE: Coming soon card ── -->
+    <div class="game-card coming-soon">
+      <div class="card-accent" style="background: linear-gradient(90deg, #5ba4cf, #a78bfa);"></div>
+      <div class="coming-soon-badge">Coming soon</div>
+      <div class="card-icon" style="background: #eef6fd;">➕</div>
+      <div class="card-subject" style="color: #5ba4cf;">Grade 3 · Math</div>
+      <h2>Addition &amp; Subtraction</h2>
+      <p>Practice adding and subtracting numbers up to 1,000.</p>
+      <div class="card-meta">
+        <span class="tag">10 questions</span>
+      </div>
+    </div>
+
+    <div class="game-card coming-soon">
+      <div class="card-accent" style="background: linear-gradient(90deg, #57c48a, #f6c344);"></div>
+      <div class="coming-soon-badge">Coming soon</div>
+      <div class="card-icon" style="background: #edfaf3;">✖️</div>
+      <div class="card-subject" style="color: #57c48a;">Grade 3 · Math</div>
+      <h2>Multiplication</h2>
+      <p>Learn your times tables up to 10×10 with fun practice questions.</p>
+      <div class="card-meta">
+        <span class="tag">10 questions</span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Made with love for learning</footer>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     GAME VIEW — renders the active game
+     ══════════════════════════════════════ -->
+<div id="game-view">
+  <div class="game-topbar">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <span class="game-topbar-title" id="topbar-title"></span>
+  </div>
+  <div id="game-container"></div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function launchGame(id) {
+  const game = GAMES[id];
+  if (!game) return;
+  document.getElementById('hub').style.display = 'none';
+  document.getElementById('game-view').style.display = 'block';
+  document.getElementById('topbar-title').textContent = game.title;
+  window.scrollTo(0, 0);
+  game.init(document.getElementById('game-container'));
+}
+
+function goHome() {
+  document.getElementById('hub').style.display = 'block';
+  document.getElementById('game-view').style.display = 'none';
+  document.getElementById('game-container').innerHTML = '';
+}
+
+
+// ══════════════════════════════════════════════════════
+//  SHARED HELPERS
+// ══════════════════════════════════════════════════════
+const ALPHA = ['A','B','C','D'];
+
+function frac(n, d) {
+  return `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+}
+
+function drawStrip(total, shaded) {
+  let cells = '';
+  for (let i = 0; i < total; i++)
+    cells += `<div class="strip-cell${i < shaded ? ' shaded' : ''}">&nbsp;</div>`;
+  return `<div class="strip-wrap">${cells}</div>`;
+}
+
+function drawNL(parts, point) {
+  let html = '';
+  for (let i = 0; i <= parts; i++) {
+    html += `<div class="nl-tick" style="left:calc(16px + (100% - 32px)*${i/parts})"></div>`;
+    const lbl = i === 0 ? '0' : i === parts ? '1' : frac(i, parts);
+    html += `<div class="nl-label" style="left:calc(16px + (100% - 32px)*${i/parts})">${lbl}</div>`;
+  }
+  return `<div class="nl-wrap"><div class="nl-line"></div>${html}<div class="nl-dot" style="left:calc(16px + (100% - 32px)*${point/parts})"></div></div>`;
+}
+
+// Generic quiz runner — handles rendering, second chance, scoring, end screen
+// Each game just needs to supply: { title, accentColor, questions[] }
+function runQuiz(container, config) {
+  let current = 0, score = 0, answered = false, usedSecondChance = false;
+  const qs = config.questions;
+
+  function render() {
+    const q = qs[current];
+    let visual = '';
+    if (q.type === 'strip') visual = `<div class="g-visual">${drawStrip(q.total, q.shaded)}</div>`;
+    if (q.type === 'nl')    visual = `<div class="g-visual">${drawNL(q.parts, q.point)}</div>`;
+
+    const choices = q.choices.map((c, i) =>
+      `<button class="g-btn" onclick="__pick(${i})">
+        <span class="g-lbl">${ALPHA[i]}</span><span>${c}</span>
+      </button>`
+    ).join('');
+
+    container.innerHTML = `
+      <div class="g-wrap">
+        <div class="g-score-bar">
+          <div class="g-pill">Score: <span id="gscore">0</span></div>
+          <div class="g-pill">Question <span id="gqnum">${current+1}</span> of ${qs.length}</div>
+        </div>
+        <div class="g-progress">
+          <div class="g-progress-fill" id="gprog" style="width:${(current/qs.length)*100}%;background:${config.accentColor}"></div>
+        </div>
+        <div class="g-card">
+          <div class="g-section-tag">${q.section}</div>
+          <div class="g-question">${q.question}</div>
+          ${visual}
+          <div class="g-choices" id="gchoices">${choices}</div>
+          <div id="gfeedback"></div>
+        </div>
+        <button class="g-next" id="gnext" style="display:none" onclick="__next()">Next question →</button>
+      </div>`;
+
+    document.getElementById('gscore').textContent = score;
+    answered = false;
+    usedSecondChance = false;
+  }
+
+  window.__pick = function(idx) {
+    if (answered) return;
+    const q = qs[current];
+    const btns = document.querySelectorAll('.g-btn');
+
+    if (idx === q.answer) {
+      answered = true;
+      btns.forEach(b => b.disabled = true);
+      btns[idx].classList.add('correct');
+      if (!usedSecondChance) score++;
+      document.getElementById('gscore').textContent = score;
+      document.getElementById('gfeedback').innerHTML =
+        `<div class="g-feedback correct">Correct! ${q.feedback}</div>`;
+      document.getElementById('gnext').style.display = 'block';
+    } else {
+      btns[idx].classList.add('wrong');
+      btns[idx].disabled = true;
+      if (!usedSecondChance) {
+        usedSecondChance = true;
+        document.getElementById('gfeedback').innerHTML =
+          `<div class="g-feedback try-again">Not quite — try one more time! You have one second chance.</div>`;
+      } else {
+        answered = true;
+        btns.forEach(b => b.disabled = true);
+        btns[q.answer].classList.add('correct');
+        document.getElementById('gfeedback').innerHTML =
+          `<div class="g-feedback wrong">Not this time — ${q.feedback}</div>`;
+        document.getElementById('gnext').style.display = 'block';
+      }
+    }
+  };
+
+  window.__next = function() {
+    current++;
+    if (current >= qs.length) { showEnd(); return; }
+    render();
+  };
+
+  function showEnd() {
+    const pct = Math.round(score / qs.length * 100);
+    const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+    const starHtml = Array(stars).fill(`<span class="g-star">★</span>`).join('') +
+                     Array(3 - stars).fill(`<span class="g-star" style="color:#ddd">★</span>`).join('');
+    const msg = stars === 3 ? 'Amazing work! You nailed it!' :
+                stars === 2 ? "Great job! Keep it up!" :
+                              "Good try! Practice makes perfect.";
+    container.innerHTML = `
+      <div class="g-wrap">
+        <div class="g-end">
+          <div style="margin-bottom:1rem">${starHtml}</div>
+          <h2>You scored ${score} out of ${qs.length}!</h2>
+          <p>${msg}</p>
+          <button class="g-restart" style="background:${config.accentColor}" onclick="__restart()">Play again</button>
+        </div>
+      </div>`;
+  }
+
+  window.__restart = function() {
+    current = 0; score = 0;
+    render();
+  };
+
+  render();
+}
+
+
+// ══════════════════════════════════════════════════════
+//  GAMES REGISTRY
+//  To add a new game:
+//    1. Add a card in the HTML above (copy the card template)
+//    2. Add an entry here in GAMES with a matching key
+//    3. Fill in title, accentColor, and questions[]
+// ══════════════════════════════════════════════════════
+const GAMES = {
+
+  // ── GAME: Fractions ──────────────────────────────────
+  fractions: {
+    title: 'Fractions Fun',
+    accentColor: '#f4845f',
+    init(container) { runQuiz(container, this); },
+    questions: [
+      { section:"Section A: Fractions", type:"mc",
+        question:`A fraction strip is divided into 6 equal parts. Each part is called what?`,
+        choices:["One-half","One-sixth","One-third","One-fourth"], answer:1,
+        feedback:`Each part is ${frac(1,6)} — one-sixth! The denominator tells us how many equal parts.`},
+      { section:"Section A: Fractions", type:"strip",
+        question:`How many parts are shaded to show ${frac(3,4)}?`,
+        choices:["2 parts","3 parts","4 parts","1 part"], answer:1,
+        total:4, shaded:3,
+        feedback:`${frac(3,4)} means 3 out of 4 equal parts are shaded.`},
+      { section:"Section A: Fractions", type:"strip",
+        question:`Which fraction does the shaded strip show?`,
+        choices:[`${frac(2,8)}`,`${frac(4,8)}`,`${frac(5,8)}`,`${frac(3,8)}`], answer:2,
+        total:8, shaded:5,
+        feedback:`5 parts shaded out of 8 total = ${frac(5,8)}.`},
+      { section:"Section B: Number Line", type:"nl",
+        question:`Where does ${frac(2,4)} land on the number line?`,
+        choices:["Halfway between 0 and 1","Near 1","Near 0","Past 1"], answer:0,
+        parts:4, point:2,
+        feedback:`${frac(2,4)} is 2 out of 4 steps — exactly halfway!`},
+      { section:"Section B: Number Line", type:"nl",
+        question:`Which whole number is at the same spot as ${frac(4,4)}?`,
+        choices:["0","2","1","3"], answer:2,
+        parts:4, point:4,
+        feedback:`${frac(4,4)} = 1 whole!`},
+      { section:"Section B: Number Line", type:"mc",
+        question:`${frac(8,4)} is at the same location as which whole number?`,
+        choices:["1","3","4","2"], answer:3,
+        feedback:`${frac(8,4)} = 8 ÷ 4 = 2.`},
+      { section:"Section C: Equivalent Fractions", type:"mc",
+        question:`${frac(1,3)} is the same size as which fraction?`,
+        choices:[`${frac(2,6)}`,`${frac(1,6)}`,`${frac(3,6)}`,`${frac(2,3)}`], answer:0,
+        feedback:`${frac(1,3)} = ${frac(2,6)} — they are equivalent fractions!`},
+      { section:"Section C: Equivalent Fractions", type:"mc",
+        question:`${frac(6,8)} is equivalent to which fraction?`,
+        choices:[`${frac(2,4)}`,`${frac(1,4)}`,`${frac(3,4)}`,`${frac(1,2)}`], answer:2,
+        feedback:`${frac(6,8)} and ${frac(3,4)} land on the same spot on the number line.`},
+      { section:"Section D: Comparing Fractions", type:"mc",
+        question:`Which is greater: ${frac(4,6)} or ${frac(5,6)}?`,
+        choices:[`${frac(4,6)}`,"They are equal",`${frac(5,6)}`,"Can't tell"], answer:2,
+        feedback:`Same denominator — bigger numerator wins! ${frac(5,6)} > ${frac(4,6)}.`},
+      { section:"Section D: Comparing Fractions", type:"mc",
+        question:`${frac(6,4)} is more than 1, and ${frac(5,8)} is less than 1. Which is greater?`,
+        choices:[`${frac(5,8)}`,"They are equal","Can't tell",`${frac(6,4)}`], answer:3,
+        feedback:`${frac(6,4)} is more than a whole — so it's greater than ${frac(5,8)}.`},
+    ]
+  },
+
+  // ── ADD NEW GAMES BELOW ──────────────────────────────
+  // Example structure (copy and uncomment to use):
+  //
+  // myNewGame: {
+  //   title: 'My New Game',
+  //   accentColor: '#57c48a',
+  //   init(container) { runQuiz(container, this); },
+  //   questions: [
+  //     { section: "Topic Name", type: "mc",
+  //       question: "Your question here?",
+  //       choices: ["Option A", "Option B", "Option C", "Option D"],
+  //       answer: 0,  // index of correct choice (0=A, 1=B, 2=C, 3=D)
+  //       feedback: "Explanation shown after answering." },
+  //   ]
+  // },
+
+};
+</script>
+</body>
+</html>
